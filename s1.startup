@@ -1,0 +1,20 @@
+ip addr add 192.168.100.1/24 dev eth0
+
+/usr/share/openvswitch/scripts/ovs-ctl --system-id=random start
+ovs-vsctl add-br s1
+
+
+# fail-mode:  what the switch does if the controller is unreachable?
+# standalone (fail-open): acts as normal switch, so all traffic passes.
+# ovs-vsctl set-fail-mode s1 standalone 
+
+# secure (fail-closed): sets up no new flows by itself; exiting one stay until they expire. 
+# we are using secure: a firewall must never fall back to "allow everything".
+ovs-vsctl set-fail-mode s1 secure
+
+ovs-vsctl add-port s1 eth1
+ovs-vsctl add-port s1 eth2
+#ovs-vsctl add-port s1 eth3
+
+ovs-vsctl set bridge s1 protocols=[OpenFlow13]
+ovs-vsctl set-controller s1 tcp:192.168.100.2
